@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dice Tray</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a game-table toy
+   IDEA a real wooden dice tray on a table, dice tumbling in
+   PICTURE the tray itself, live, with the last roll in it
+   COLOUR plain ground, walnut and oak wood, dice colours chosen per set
+   TYPE Outfit + Inter
+   LAYOUT laptop: tray + roll bar + locks left, sets right; phone: tray, roll bar, locks, sets */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141210);--ink:light-dark(#1d1a17,#f1ece6);--mute:light-dark(#6d655c,#a59c92);--line:light-dark(#e6e1da,#2c2824);--card:light-dark(#faf8f5,#1c1916);--acc:#b5652b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{display:grid;gap:16px;padding-block:20px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+h1{font:700 34px/1.05 Outfit,sans-serif;letter-spacing:-.02em;margin:0}
+h2{font:700 18px Outfit,sans-serif;margin:0}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tr{display:flex;align-items:baseline;gap:6px}
+.total{font:700 22px Outfit,sans-serif;white-space:nowrap}.total small{font:400 14px Inter,sans-serif;color:var(--mute)}
+.main{display:grid;gap:14px;align-content:start}
+.tray{border-radius:24px;padding:16px;background:repeating-linear-gradient(91deg,rgba(0,0,0,.07) 0 2px,transparent 2px 11px),repeating-linear-gradient(89deg,rgba(255,255,255,.07) 0 1px,transparent 1px 29px),linear-gradient(160deg,#7a4520,#5a3016);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 14px 30px rgba(40,20,5,.3)}
+.floor{position:relative;height:min(46vh,480px);min-height:260px;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,rgba(255,240,210,.18),transparent 70%),repeating-linear-gradient(90deg,rgba(80,40,10,.10) 0 1px,transparent 1px 7px),repeating-linear-gradient(90deg,rgba(80,40,10,.08) 0 3px,transparent 3px 43px),linear-gradient(180deg,#c48e57,#b07a45);box-shadow:inset 0 8px 20px rgba(0,0,0,.45),inset 0 -2px 0 rgba(255,255,255,.12)}
+.die{position:absolute;left:0;top:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.die svg{display:block;width:100%;height:100%;overflow:visible}
+.die text{font:700 34px Outfit,sans-serif;text-anchor:middle;dominant-baseline:central}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:#fff3e3;font-weight:600;text-align:center;padding:20px}
+.bar{display:flex;gap:10px;align-items:center}
+.roll{flex:1;border:0;border-radius:999px;background:var(--acc);color:#fff;font:700 20px Outfit,sans-serif;padding:14px 20px;box-shadow:0 6px 16px rgba(120,60,20,.3)}
+.roll:active{transform:scale(.98)}
+.ghost{border:0;background:none;color:var(--mute);font-size:14px;padding:8px;min-height:40px;white-space:nowrap}
+.ghost:hover{color:var(--ink)}
+.lang{font-weight:600;letter-spacing:.04em}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:10px}
+.lrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lrow .lbl{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;width:120px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;border:1px solid var(--line)}
+.pip{position:relative;width:40px;height:40px;border-radius:10px;border:0;font:700 17px Outfit,sans-serif;padding:0;display:grid;place-items:center}
+.pip svg,.pip img{width:24px;height:24px;object-fit:contain}
+.pip.lk{outline:3px solid var(--ink);outline-offset:2px}
+.pip.lk::after{content:"";position:absolute;right:-7px;top:-7px;width:18px;height:18px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23888' d='M7 10V7a5 5 0 0 1 10 0v3h1v10H6V10Zm2 0h6V7a3 3 0 0 0-6 0Z'/%3E%3C/svg%3E") center/12px no-repeat}
+.sum{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}.sum b{color:var(--ink)}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.side{display:grid;gap:12px;align-content:start}
+.set{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:10px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);padding:0}
+.sw.on{outline:2px solid var(--ink);outline-offset:2px}
+.cust{width:26px;height:26px;border-radius:50%;background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);position:relative;overflow:hidden}
+.cust input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 10px;font-weight:600;font-size:14px;min-height:36px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cnt{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cnt button{border:0;background:none;width:40px;height:40px;font-size:20px}
+.cnt span{min-width:28px;text-align:center;font-weight:600}
+.add{border:1.5px dashed var(--line);background:none;border-radius:16px;padding:14px;font-weight:600;color:var(--mute)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:9}
+.modal{background:var(--bg);border-radius:20px;padding:20px;width:min(540px,100%);max-height:88vh;overflow:auto;display:grid;gap:14px}
+.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.face{position:relative;aspect-ratio:1;border-radius:12px;border:0;display:grid;place-items:center;font:700 20px Outfit,sans-serif;overflow:hidden;padding:0}
+.face.sel{outline:3px solid var(--acc);outline-offset:2px}
+.face img,.face svg{width:62%;height:62%;object-fit:contain}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}
+.ic{aspect-ratio:1;border:1px solid var(--line);background:var(--card);border-radius:10px;display:grid;place-items:center;padding:0;color:var(--ink)}
+.ic svg{width:60%;height:60%}
+.ic.txt{font-size:12px;font-weight:600}
+@media(min-width:880px){.app{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}.top{grid-column:1/-1}.floor{height:min(62vh,560px)}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="top"><h1 data-t="title">Dice Tray</h1><div class="tr"><div class="total" id="total"></div><button class="ghost lang" id="lang"></button></div></div>
+  <div class="main">
+    <div class="tray"><div class="floor" id="floor"></div></div>
+    <div class="bar"><button class="roll" id="roll">Roll</button><button class="ghost" id="unlock" data-t="unlockAll">Unlock all</button></div>
+    <div class="box"><h2 data-t="lockDice">Lock dice</h2><div id="locks"></div>
+      <p class="hint" data-t="lockHint">Tap a die (here or in the tray) to lock it. Locked dice stay put when you roll.</p></div>
+  </div>
+  <div class="side">
+    <div id="sets"></div>
+    <button class="add" id="add" data-t="addSet">+ Add set</button>
+  </div>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+<div class="ov" id="ov" hidden><div class="modal" id="modal"></div></div>
+
+<script>
+{
+// texts in both languages; icon and colour ids stay in English
+const T={
+en:{title:'Dice Tray',roll:'Roll',reroll:'Reroll unlocked',unlockAll:'Unlock all',lockDice:'Lock dice',
+lockHint:'Tap a die (here or in the tray) to lock it. Locked dice stay put when you roll.',addSet:'+ Add set',
+empty:'Add a set of dice to start',noDice:'No dice.',total:'total',die:'Die',locked:'locked',faces:'Faces',remove:'Remove',
+custom:'Custom colour',removeDie:'Remove a die',addDie:'Add a die',setFaces:'Set faces',
+facesHint:'Pick a face, then an icon or your own image. The face keeps its number value.',face:'Face',
+upload:'Upload image',clearAll:'Clear all',done:'Done',switchTo:'Cambiar a español',other:'ES',
+colors:{black:'Black',yellow:'Yellow',green:'Green',red:'Red',blue:'Blue',white:'White',purple:'Purple',orange:'Orange',color:'Color'},
+icons:{fire:'Fire',skull:'Skull',nuclear:'Nuclear',biohazard:'Biohazard',lightning:'Lightning',heart:'Heart',star:'Star',shield:'Shield',
+sword:'Sword',drop:'Drop',eye:'Eye',target:'Target',coin:'Coin',moon:'Moon'}},
+es:{title:'Bandeja de dados',roll:'Tirar',reroll:'Re-tirar libres',unlockAll:'Desbloquear',lockDice:'Bloquear dados',
+lockHint:'Tocá un dado (acá o en la bandeja) para bloquearlo. Al tirar, los bloqueados no se mueven.',addSet:'+ Agregar set',
+empty:'Agregá un set de dados para empezar',noDice:'Sin dados.',total:'total',die:'Dado',locked:'bloqueado',faces:'Caras',remove:'Quitar',
+custom:'Otro color',removeDie:'Sacar un dado',addDie:'Agregar un dado',setFaces:'Caras del set',
+facesHint:'Elegí una cara y después un ícono o tu propia imagen. La cara sigue valiendo su número.',face:'Cara',
+upload:'Subir imagen',clearAll:'Quitar todos',done:'Listo',switchTo:'Switch to English',other:'EN',
+colors:{black:'Negro',yellow:'Amarillo',green:'Verde',red:'Rojo',blue:'Azul',white:'Blanco',purple:'Morado',orange:'Naranja',color:'Color'},
+icons:{fire:'Fuego',skull:'Calavera',nuclear:'Nuclear',biohazard:'Riesgo biológico',lightning:'Rayo',heart:'Corazón',star:'Estrella',shield:'Escudo',
+sword:'Espada',drop:'Gota',eye:'Ojo',target:'Diana',coin:'Moneda',moon:'Luna'}}
+};
+const LKEY='dice-tray-lang';
+let lang;
+try{lang=localStorage.getItem(LKEY)}catch(e){}
+if(!T[lang])lang=/^es\b/i.test(navigator.language||'')?'es':'en';
+const t=k=>T[lang][k];
+// 24x24 icons, filled with currentColor
+const ICONS={
+fire:'<path fill-rule="evenodd" d="M12 1.5c.8 3.8 6 6.3 6 12a6 6 0 0 1-12 0c0-2.9 1.4-4.8 3-6 0 2.2 1 3.6 2.3 4.2-.7-3.9.4-7.3.7-10.2Zm0 12c-.3 1.8-2.5 2.6-2.5 4.8a2.5 2.5 0 0 0 5 0c0-2.2-2.2-3-2.5-4.8Z"/>',
+skull:'<path fill-rule="evenodd" d="M12 2C7 2 3.5 5.5 3.5 10c0 2.8 1.3 4.6 3 5.6V19a1 1 0 0 0 1 1h1.5v-2h1.5v2h3v-2h1.5v2h1.5a1 1 0 0 0 1-1v-3.4c1.7-1 3-2.8 3-5.6C20.5 5.5 17 2 12 2ZM8.5 8.8a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2Zm7 0a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2ZM12 13.3l1.3 2.4h-2.6Z"/>',
+nuclear:'<path d="M10.20 8.88L6.75 2.91A10.5 10.5 0 0 1 17.25 2.91L13.80 8.88A3.6 3.6 0 0 0 10.20 8.88ZM15.60 12.00L22.50 12.00A10.5 10.5 0 0 1 17.25 21.09L13.80 15.12A3.6 3.6 0 0 0 15.60 12.00ZM10.20 15.12L6.75 21.09A10.5 10.5 0 0 1 1.50 12.00L8.40 12.00A3.6 3.6 0 0 0 10.20 15.12Z"/><circle cx="12" cy="12" r="2.2"/>',
+biohazard:'<mask id="bhm"><rect width="24" height="24" fill="#fff"/><circle cx="12" cy="4.4" r="3.5" fill="#000"/><circle cx="18.6" cy="15.8" r="3.5" fill="#000"/><circle cx="5.4" cy="15.8" r="3.5" fill="#000"/><circle cx="12" cy="12" r="1.7" fill="#000"/><path fill="#000" d="M11.3 12h1.4v-9h-1.4ZM12 12l7.5 4.3.7-1.2-7.5-4.3ZM12 12l-7.5 4.3-.7-1.2 7.5-4.3Z"/></mask><g mask="url(#bhm)"><circle cx="12" cy="7.3" r="5.4"/><circle cx="16.1" cy="14.4" r="5.4"/><circle cx="7.9" cy="14.4" r="5.4"/></g><circle cx="12" cy="12" r="4.6" fill="none" stroke="currentColor" stroke-width="1.3"/>',
+lightning:'<path d="M13.5 1.5 4 14h6.5l-1.5 8.5L19 10h-6.5Z"/>',
+heart:'<path d="M12 21s-8.5-5.3-8.5-11.3A4.7 4.7 0 0 1 12 6.8a4.7 4.7 0 0 1 8.5 2.9C20.5 15.7 12 21 12 21Z"/>',
+star:'<path d="m12 2 3 6.6 7.1.7-5.4 4.8 1.6 7L12 17.5l-6.3 3.6 1.6-7-5.4-4.8L9 8.6Z"/>',
+shield:'<path fill-rule="evenodd" d="M12 2 20 5v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5Zm0 3.2L7 7v4c0 3.4 2.1 6.5 5 7.8Z"/>',
+sword:'<path d="M20.5 2H22v1.5L11.4 14.1l-1.5-1.5ZM6.6 12.4l5 5-1.4 1.4-1.3-1.3-3.4 3.4a1.4 1.4 0 0 1-2-2l3.4-3.4L5.2 13.8Z"/>',
+drop:'<path d="M12 2s7 7.6 7 12.5a7 7 0 0 1-14 0C5 9.6 12 2 12 2Z"/>',
+eye:'<path fill-rule="evenodd" d="M12 5C6 5 1.5 12 1.5 12S6 19 12 19s10.5-7 10.5-7S18 5 12 5Zm0 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 2.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6Z"/>',
+target:'<path fill-rule="evenodd" d="M12 1.5a10.5 10.5 0 1 1 0 21 10.5 10.5 0 0 1 0-21Zm0 3a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15Zm0 2.5a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2.7a2.3 2.3 0 1 0 0 4.6 2.3 2.3 0 0 0 0-4.6Z"/>',
+coin:'<path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15ZM12 7l1.5 3.4 3.7.3-2.8 2.4.9 3.6L12 14.8l-3.3 1.9.9-3.6-2.8-2.4 3.7-.3Z"/>',
+moon:'<path d="M15 2.5A9.5 9.5 0 1 0 21.5 17 8 8 0 0 1 15 2.5Z"/>'
+};
+const COLORS=[['black','#1f1f22'],['yellow','#f2c230'],['green','#2f8f4e'],['red','#c8362f'],['blue','#2d5fb8'],['white','#f5f2ec'],['purple','#6b3fa0'],['orange','#e37b26']];
+const SIDES=[4,6,8,10,12,20];
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,8);
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n+1};
+const KEY='dice-tray-v1';
+const mk=(color,sides,count)=>({id:uid(),color,sides,count,faces:{},vals:Array.from({length:count},()=>rnd(sides)),lock:[]});
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!state||!state.sets)state={sets:[mk('#1f1f22',6,3),mk('#f2c230',6,3),mk('#2f8f4e',6,2),mk('#c8362f',20,1)]};
+state.sets.forEach(s=>{s.lock=s.lock||[];s.faces=s.faces||{}});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+const name=c=>T[lang].colors[(COLORS.find(x=>x[1]===c)||['color'])[0]];
+const light=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return(.299*r+.587*g+.114*b)/255>.6};
+const inkOf=c=>light(c)?'#1d1a17':'#fff';
+const shade=(h,k)=>{const n=parseInt(h.slice(1),16);const f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+const icon=(n,c)=>`<svg viewBox="0 0 24 24" fill="${c||'currentColor'}" color="${c||'currentColor'}">${ICONS[n]||''}</svg>`;
+// a face is a number, an uploaded image (data URL) or a built-in icon ("i:name")
+const faceHTML=(s,v)=>{const f=s.faces[v];return !f?v:f.startsWith('i:')?icon(f.slice(2),inkOf(s.color)):`<img src="${f}" alt="">`};
+
+// die shapes in a 100x100 box: [points, text centre y]
+const poly=(n,r,rot,cy=50)=>Array.from({length:n},(_,i)=>{const a=rot+i*2*Math.PI/n;return`${(50+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)}`}).join(' ');
+const SHAPE={4:['50,6 96,88 4,88',63],6:[null,50],8:['50,3 97,50 50,97 3,50',50],10:['50,3 95,44 50,97 5,44',47],12:[poly(5,48,-Math.PI/2,53),55],20:[poly(6,48,-Math.PI/2),50]};
+function dieSVG(s,v,locked){
+  const [pts,ty]=SHAPE[s.sides],c=s.color,ink=inkOf(c);
+  const body=a=>pts?`<polygon points="${pts}" stroke-linejoin="round" stroke-width="4" ${a}/>`:`<rect x="5" y="5" width="90" height="90" rx="16" ${a}/>`;
+  const facet=s.sides===20?`<polygon points="${poly(3,30,-Math.PI/2,55)}" fill="none" stroke="${ink}" stroke-opacity=".18" stroke-width="2"/>`:'';
+  const f=s.faces[v],sz=s.sides===4?40:48;
+  const mark=!f?`<text x="50" y="${ty}" fill="${ink}" font-size="${s.sides===4?28:s.sides>9?32:36}">${v}${(v===6||v===9)&&s.sides>6?'.':''}</text>`
+    :f.startsWith('i:')?`<g transform="translate(${50-sz/2} ${ty-sz/2}) scale(${sz/24})" fill="${ink}" color="${ink}">${ICONS[f.slice(2)]||''}</g>`
+    :`<image href="${f}" x="${50-sz/2}" y="${ty-sz/2}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMid meet"/>`;
+  const lk=locked?`<g transform="translate(76 -6)"><circle cx="12" cy="12" r="13" fill="#1d1a17" stroke="#fff" stroke-width="2.5"/><path transform="translate(3 3) scale(.75)" fill="#fff" d="M7 10V7a5 5 0 0 1 10 0v3h1v10H6V10Zm2 0h6V7a3 3 0 0 0-6 0Z"/></g>`:'';
+  return`<svg viewBox="0 0 100 100"><g transform="translate(3 6)" opacity=".35">${body('fill="#2a1505" stroke="#2a1505"')}</g>`+
+    `<defs><linearGradient id="g${s.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(c,1.25)}"/><stop offset="1" stop-color="${shade(c,.82)}"/></linearGradient></defs>`+
+    `${body(`fill="url(#g${s.id})" stroke="${shade(c,.75)}"`)}${facet}${mark}${lk}</svg>`;
+}
+
+// tray: locked dice keep their spot, the rest get new ones
+const floor=$('#floor');
+let spots={};
+function layout(keepLocked){
+  const W=floor.clientWidth,H=floor.clientHeight,n=state.sets.reduce((a,s)=>a+s.count,0)||1;
+  const size=Math.max(36,Math.min(84,Math.sqrt(W*H/n)*.5));
+  const old=spots,placed=[];spots={};
+  if(keepLocked)state.sets.forEach(s=>{for(let i=0;i<s.count;i++){const o=old[s.id+i];if(s.lock[i]&&o&&o[2]===size){spots[s.id+i]=o;placed.push(o)}}});
+  state.sets.forEach(s=>{for(let i=0;i<s.count;i++){
+    if(spots[s.id+i])continue;let best=null,bd=-1;
+    for(let t=0;t<40;t++){const x=8+Math.random()*(W-size-16),y=8+Math.random()*(H-size-16);
+      const d=placed.reduce((m,p)=>Math.min(m,Math.hypot(p[0]-x,p[1]-y)),1e9);
+      if(d>bd){bd=d;best=[x,y]}if(d>size*1.15)break}
+    const sp=[...best,size,Math.random()*50-25];placed.push(sp);spots[s.id+i]=sp;
+  }});
+}
+function drawTray(anim,keepLocked,keepAll){
+  if(!keepAll)layout(keepLocked);
+  if(!state.sets.some(s=>s.count)){floor.innerHTML=`<div class="empty">${t('empty')}</div>`;return}
+  floor.innerHTML='';
+  const W=floor.clientWidth,H=floor.clientHeight,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  state.sets.forEach(s=>{for(let i=0;i<s.count;i++){
+    const k=s.id+i,[x,y,sz,r]=spots[k],el=document.createElement('div'),v=s.vals[i]||1,lk=!!s.lock[i];
+    el.className='die';el.onclick=()=>toggle(s,i);
+    el.style.width=el.style.height=sz+'px';
+    const end=`translate(${x}px,${y}px) rotate(${r}deg)`;el.style.transform=end;
+    el.innerHTML=dieSVG(s,v,lk);floor.appendChild(el);
+    if(anim&&!lk&&!still){
+      const dur=650+Math.random()*350,sx=(Math.random()<.5?-sz:W)+Math.random()*40,sy=H*(.2+Math.random()*.6);
+      el.animate([{transform:`translate(${sx}px,${sy}px) rotate(${r+540}deg) scale(1.3)`},{transform:`translate(${(sx+x)/2}px,${(sy+y)/2-30}px) rotate(${r+200}deg) scale(1.15)`,offset:.55},{transform:end}],{duration:dur,easing:'cubic-bezier(.2,.7,.3,1)'});
+      let t=0;const iv=setInterval(()=>{if((t+=70)>=dur-120){clearInterval(iv);el.innerHTML=dieSVG(s,v,lk);return}el.innerHTML=dieSVG(s,rnd(s.sides),false)},70);
+    }
+  }});
+}
+function refresh(anim,keep,keepAll){save();drawTray(anim,keep,keepAll);renderLocks()}
+// locking redraws in place, so nothing jumps
+function toggle(s,i){s.lock[i]=!s.lock[i];refresh(false,true,true)}
+function roll(){state.sets.forEach(s=>{for(let i=0;i<s.count;i++)if(!s.lock[i])s.vals[i]=rnd(s.sides)});refresh(true,true)}
+
+// lock section doubles as the result list
+function renderLocks(){
+  let tot=0,nl=0;
+  $('#locks').innerHTML=state.sets.filter(s=>s.count).map(s=>{
+    const v=s.vals.slice(0,s.count),sum=v.reduce((a,b)=>a+b,0);tot+=sum;
+    return`<div class="lrow" style="margin-bottom:8px"><span class="lbl"><span class="dot" style="background:${s.color}"></span>${s.count}d${s.sides} ${name(s.color).toLowerCase()}</span>
+      ${v.map((x,i)=>{if(s.lock[i])nl++;return`<button class="pip${s.lock[i]?' lk':''}" style="background:${s.color};color:${inkOf(s.color)}" data-s="${s.id}" data-i="${i}" aria-label="${t('die')} ${x}${s.lock[i]?', '+t('locked'):''}">${faceHTML(s,x)}</button>`}).join('')}
+      <span class="sum">= <b>${sum}</b></span></div>`}).join('')||`<p class="hint">${t('noDice')}</p>`;
+  $('#total').innerHTML=`${tot} <small>${t('total')}</small>`;
+  $('#roll').textContent=t(nl?'reroll':'roll');
+  $('#unlock').hidden=!nl;
+}
+$('#locks').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)toggle(find(b.dataset.s),+b.dataset.i)});
+$('#unlock').onclick=()=>{state.sets.forEach(s=>s.lock=[]);refresh(false,true,true)};
+$('#roll').onclick=roll;
+
+// sets panel
+function renderSets(){
+  $('#sets').innerHTML=state.sets.map((s,n)=>`<div class="set" style="margin-bottom:12px">
+    <div class="row" style="justify-content:space-between"><b>Set ${n+1} · ${s.count}d${s.sides} ${name(s.color).toLowerCase()}</b>
+      <span class="row" style="gap:0"><button class="ghost" data-a="faces" data-id="${s.id}">${t('faces')}</button><button class="ghost" data-a="del" data-id="${s.id}">${t('remove')}</button></span></div>
+    <div class="row">${COLORS.map(c=>`<button class="sw${c[1]===s.color?' on':''}" style="background:${c[1]}" title="${T[lang].colors[c[0]]}" aria-label="${T[lang].colors[c[0]]}" data-a="col" data-v="${c[1]}" data-id="${s.id}"></button>`).join('')}
+      <label class="cust" title="${t('custom')}"><input type="color" value="${s.color}" data-a="pick" data-id="${s.id}"></label></div>
+    <div class="row" style="justify-content:space-between">
+      <div class="row" style="gap:4px">${SIDES.map(d=>`<button class="chip${d===s.sides?' on':''}" data-a="sides" data-v="${d}" data-id="${s.id}">d${d}</button>`).join('')}</div>
+      <div class="cnt"><button data-a="minus" data-id="${s.id}" aria-label="${t('removeDie')}">−</button><span>${s.count}</span><button data-a="plus" data-id="${s.id}" aria-label="${t('addDie')}">+</button></div></div></div>`).join('');
+}
+const find=id=>state.sets.find(s=>s.id===id);
+function change(){renderSets();refresh(false,true)}
+$('#sets').addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;const s=find(b.dataset.id),a=b.dataset.a;
+  if(a==='col')s.color=b.dataset.v;
+  if(a==='sides'){s.sides=+b.dataset.v;s.faces={};s.lock=[];s.vals=s.vals.map(()=>rnd(s.sides))}
+  if(a==='plus'&&s.count<20){s.count++;s.vals[s.count-1]=rnd(s.sides);s.lock[s.count-1]=false}
+  if(a==='minus'&&s.count>0){s.count--;s.lock.length=s.count}
+  if(a==='del')state.sets=state.sets.filter(x=>x!==s);
+  if(a==='faces')return openFaces(s,s.sides);
+  change();
+});
+$('#sets').addEventListener('input',e=>{if(e.target.dataset.a==='pick'){find(e.target.dataset.id).color=e.target.value;refresh(false,true,true)}});
+$('#sets').addEventListener('change',e=>{if(e.target.dataset.a==='pick')renderSets()});
+$('#add').onclick=()=>{const used=state.sets.map(s=>s.color);state.sets.push(mk((COLORS.find(c=>!used.includes(c[1]))||COLORS[0])[1],6,2));change()};
+
+// faces editor: pick a face, then an icon or your own image
+let cur=null,face=1;
+function openFaces(s,f){cur=s;face=f;$('#ov').hidden=false;const ink=inkOf(s.color);
+  $('#modal').innerHTML=`<h2>${t('setFaces')} (d${s.sides})</h2><p class="hint">${t('facesHint')}</p>
+  <div class="faces">${Array.from({length:s.sides},(_,i)=>i+1).map(v=>`<button class="face${v==face?' sel':''}" data-f="${v}" style="background:${s.color};color:${ink}" aria-label="${t('face')} ${v}">${faceHTML(s,v)}</button>`).join('')}</div>
+  <b>${t('face')} ${face}</b>
+  <div class="icons"><button class="ic txt" data-i="">${face}</button>${Object.keys(ICONS).map(n=>`<button class="ic" data-i="${n}" title="${T[lang].icons[n]}" aria-label="${T[lang].icons[n]}">${icon(n)}</button>`).join('')}<button class="ic txt" id="up">${t('upload')}</button></div>
+  <div class="row" style="justify-content:flex-end"><button class="ghost" id="clr">${t('clearAll')}</button><button class="chip on" id="ok">${t('done')}</button></div>`;
+}
+$('#modal').addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest('#ok'))return close();
+  if(t.closest('#clr')){cur.faces={};return openFaces(cur,face)}
+  if(t.closest('#up')){$('#file').value='';return $('#file').click()}
+  const i=t.closest('[data-i]');if(i){if(i.dataset.i)cur.faces[face]='i:'+i.dataset.i;else delete cur.faces[face];return openFaces(cur,face)}
+  const f=t.closest('[data-f]');if(f)openFaces(cur,+f.dataset.f);
+});
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
+function close(){$('#ov').hidden=true;change()}
+$('#file').onchange=e=>{const file=e.target.files[0];if(!file)return;const img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas'),k=128/Math.max(img.width,img.height);c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);cur.faces[face]=c.toDataURL('image/png');URL.revokeObjectURL(img.src);openFaces(cur,face)};
+  img.src=URL.createObjectURL(file)};
+
+function applyLang(){
+  document.documentElement.lang=lang;document.title=t('title');
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+  const b=$('#lang');b.textContent=t('other');b.title=t('switchTo');b.setAttribute('aria-label',t('switchTo'));
+}
+$('#lang').onclick=()=>{lang=lang==='es'?'en':'es';try{localStorage.setItem(LKEY,lang)}catch(e){}
+  applyLang();renderSets();renderLocks();drawTray(false,true,true);if(!$('#ov').hidden)openFaces(cur,face)};
+applyLang();renderSets();drawTray(false);renderLocks();
+let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>drawTray(false,true),120)});ro.observe(floor);
+}
+</script>
+</body>
+</html>
